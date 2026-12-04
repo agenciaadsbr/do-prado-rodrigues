@@ -16,3 +16,9 @@ Landing page estática (HTML/CSS/JS, sem build) publicada no Vercel.
 ## Pendências
 - WhatsApp do escritório: 5543999652030 (em `CONFIG.FONE` de cada redirect). Ainda faltam `PIXEL_ID`, `GTM_ID`, `AW_ID`, `AW_LABEL`.
 - Número da OAB no rodapé (Provimento 205/2021).
+
+## Ajustes de dez/2026 (pedido da cliente)
+- Sem formulário: todos os botões (topo, hero, contato e flutuante) abrem direto o WhatsApp (43) 99965-2030 com mensagem pronta por área.
+- Conversão "LEAD ADSBR" do Google Ads dispara no clique do WhatsApp (1x por sessão), via `assets/lp.js`. As páginas `/redirect/*` continuam no ar, mas não são mais usadas pelas LPs.
+- Seção "O escritório": foto (`assets/socia-1.jpg`), Dra. Luciane do Prado (OAB/PR 87.851) e Dra. Carícia Alves Rodrigues (OAB/PR 119.175), Apucarana/PR + 100 km + online no Paraná.
+- Botões intermediários removidos ("Ver situações", CTA do meio da página e link para a outra área).

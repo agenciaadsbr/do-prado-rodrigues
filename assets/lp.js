@@ -1,4 +1,4 @@
-/* LP Do Prado e Rodrigues — visitas, leads (Supabase) e parallax */
+/* LP Do Prado e Rodrigues — visitas (Supabase), cliques no WhatsApp e parallax */
 (function () {
   var c = window.LP_CONFIG;
   if (!c) return;
@@ -22,46 +22,21 @@
   } catch (e) {}
   function origem() { try { return sessionStorage.getItem('lp_origem') || 'direto'; } catch (e) { return 'direto'; } }
 
-  try { lpInsert('lp_visits', { site: c.site, path: location.pathname, referrer: (document.referrer || '').slice(0, 500) || null }); } catch (e) {}
+  try { lpInsert('lp_visits', { site: c.site, path: location.pathname, referrer: (document.referrer || '').slice(0, 500) || null }).catch(function () {}); } catch (e) {}
 
-  // formulário
-  var f = document.getElementById('lead-form');
-  if (f) {
-    var n = f.querySelector('input[name="nome"]'), w = f.querySelector('input[name="telefone"]');
-    var btn = f.querySelector('button[type="submit"]'), label = btn.innerHTML, msg = f.querySelector('.form-msg');
-    var mask = function (v) {
-      var d = String(v || '').replace(/\D/g, '').slice(0, 11);
-      if (d.length <= 2) return d.length ? '(' + d : '';
-      if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
-      if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
-      return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-    };
-    w.addEventListener('input', function () { w.value = mask(w.value); w.setCustomValidity(''); });
-    n.addEventListener('input', function () { n.setCustomValidity(''); });
-    var sending = false;
-    f.addEventListener('submit', async function (ev) {
-      ev.preventDefault();
-      if (sending) return;
-      var nome = n.value.trim(), digits = w.value.replace(/\D/g, '');
-      if (nome.length < 3) { n.setCustomValidity('Informe seu nome.'); n.reportValidity(); return; }
-      if (digits.length < 10 || digits.length > 11) { w.setCustomValidity('Informe um WhatsApp válido com DDD.'); w.reportValidity(); return; }
-      sending = true; btn.disabled = true; btn.textContent = 'Enviando…'; msg.style.display = 'none';
-      try {
-        var key = 'lp_sent_' + c.site + '_' + digits, already = false;
-        try { var t = +sessionStorage.getItem(key); already = t && (Date.now() - t < 30 * 60 * 1000); } catch (e) {}
-        if (!already) {
-          var r = await lpInsert('lp_leads', { site: c.site, nome: nome.slice(0, 120), whatsapp: digits, origem: origem() });
-          if (!r.ok) throw new Error('falha');
-          try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
-        }
-        try { window.dataLayer = window.dataLayer || []; dataLayer.push({ event: 'lead_submit', area: c.area }); if (window.fbq) fbq('track', 'Lead'); if (window.gtag) gtag('event', 'generate_lead'); } catch (e) {}
-        location.href = '/redirect/' + c.slug + '/?' + new URLSearchParams({ nome: nome, whatsapp: w.value }).toString();
-      } catch (e) {
-        sending = false; btn.disabled = false; btn.innerHTML = label;
-        msg.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.'; msg.style.display = 'block';
-      }
-    });
+  // cliques no WhatsApp: conversão do Google Ads (1x por sessão) + evento para GTM/Meta
+  function waClick() {
+    try { window.dataLayer = window.dataLayer || []; dataLayer.push({ event: 'whatsapp_click', area: c.area, lp: c.slug, origem: origem() }); } catch (e) {}
+    try { if (window.fbq) fbq('track', 'Contact'); } catch (e) {}
+    var key = 'wa_conv_' + c.slug, done = false;
+    try { done = sessionStorage.getItem(key) === '1'; } catch (e) {}
+    if (done || !c.waConversion || typeof window.gtag !== 'function') return;
+    try {
+      gtag('event', 'conversion', { send_to: c.waConversion, value: 1.0, currency: 'BRL', transport_type: 'beacon' });
+      sessionStorage.setItem(key, '1');
+    } catch (e) {}
   }
+  [].forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.addEventListener('click', waClick); });
 
   // parallax das fotos de fundo
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
