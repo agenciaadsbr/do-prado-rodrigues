@@ -265,3 +265,6 @@ img{max-width:100%}
 .zap-num{font-size:24px}
 .foot-txt{align-items:center}
 }
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #C452FF;box-shadow:0 0 24px -6px #C452FF}
+.team-photo figcaption>span{display:flex;flex-direction:column;gap:2px;letter-spacing:.08em}
+.team-photo figcaption b{font-size:13px;color:#fff;letter-spacing:.06em}
